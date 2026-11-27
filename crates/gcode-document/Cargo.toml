@@ -1,0 +1,11 @@
+[package]
+name = "gcode-document"
+description = "G-code document in chunks: progressive loading and incremental edits of the toolpath"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gcode-db.workspace = true
+gcode-syntax.workspace = true
+gcode-machine.workspace = true
