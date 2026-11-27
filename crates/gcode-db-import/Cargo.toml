@@ -1,0 +1,15 @@
+[package]
+name = "gcode-db-import"
+description = "Generates gcode-db data from official firmware documentation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+gcode-db.workspace = true
+serde.workspace = true
+ron.workspace = true
+ureq = "3"
+saphyr = "0.4"
+regex = "1"
