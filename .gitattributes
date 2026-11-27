@@ -1,0 +1,2 @@
+# Large test data: not source code, no text diffs.
+testdata/*.gcode.part* linguist-generated=true linguist-vendored=true -diff
