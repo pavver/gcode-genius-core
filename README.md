@@ -108,5 +108,9 @@ Not yet: executing loops and subprograms (their bodies are drawn once), build-op
 
 ## License
 
-Not chosen yet.
-The workspace manifest says MIT as a placeholder, but the database contains descriptions derived from GPL-3.0 projects (Marlin, Klipper, grbl), which has to be settled first.
+Licensed under either of
+
+- MIT license ([LICENSE-MIT](LICENSE-MIT))
+- GNU General Public License v3.0 ([LICENSE-GPL](LICENSE-GPL))
+
+at your option.
