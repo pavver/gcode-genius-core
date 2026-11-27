@@ -1,0 +1,9 @@
+[package]
+name = "gcode-syntax"
+description = "Dialect-driven lossless G-code tokenizer with compact token chunks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gcode-db.workspace = true
