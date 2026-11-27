@@ -1,0 +1,10 @@
+[package]
+name = "gcode-db"
+description = "Layered G-code command and dialect database (base -> dialect -> firmware)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+ron.workspace = true

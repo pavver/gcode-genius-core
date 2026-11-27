@@ -1,0 +1,68 @@
+// Klipper. Commands are generated from docs/G-Codes.md (commands.ron);
+// syntax rules are taken from klippy/gcode.py.
+(
+  id: "klipper",
+  name: "Klipper",
+  kind: firmware,
+  extends: "reprap",
+  version_range: "0.10 - 0.14",
+  machine_types: [fdm],
+  confidence: source_code,
+  sources: [
+    (name: "Klipper G-Codes", url: "https://www.klipper3d.org/G-Codes.html", ref: "7558e8c2f6f3f2ca4b5ff1ddd85d2b82f0c3881d"),
+    (name: "Klipper G-code parser", url: "https://github.com/Klipper3d/klipper/blob/master/klippy/gcode.py", ref: "7558e8c2f6f3f2ca4b5ff1ddd85d2b82f0c3881d"),
+  ],
+  verified: [
+    (what: "syntax", version: "v0.14.0 + 1 commit (master)", source: "https://github.com/Klipper3d/klipper",
+      files: ["klippy/gcode.py"], ref: "7558e8c2f6f3f2ca4b5ff1ddd85d2b82f0c3881d", date: "2026-11-27"),
+    (what: "commands", version: "v0.14.0 + 1 commit (master)", source: "https://github.com/Klipper3d/klipper",
+      files: ["docs/G-Codes.md"], ref: "7558e8c2f6f3f2ca4b5ff1ddd85d2b82f0c3881d", date: "2026-11-27"),
+  ],
+  syntax: (
+    case: (commands: insensitive, parameters: insensitive,
+      notes: "The whole line is uppercased before parsing (extended command values keep their case)."),
+    whitespace: (between_words: optional, inside_words: allowed,
+      notes: "The line is split with the regex ([A-Z_]+|[A-Z*]) and values are stripped, so 'G 1 X 10' works."),
+    comments: [
+      (start: ";", end: end_of_line),
+      (start: "#", end: end_of_line, only_in: "extended_commands", notes: "Only in extended commands: 'SET_PIN PIN=x VALUE=1 # note'."),
+    ],
+    line_number: (supported: true, letter: 'N', position: first,
+      notes: "A leading N word is skipped when finding the command."),
+    checksum: (supported: true, marker: '*', algorithms: [xor8], requires_line_number: true,
+      notes: "Checked by the serial host layer; in files '*' and what follows is ignored."),
+    numbers: (
+      comma: error,
+      leading_dot: true,
+      trailing_dot: true,
+      exponent: full,
+      special_values: ["nan", "inf", "infinity"],
+      hex: false,
+      plus_sign: true,
+      fraction_in_integer: error,
+      notes: "Values are converted with Python float()/int(): '1e5' is valid, '10,5' is an error. Integer parameters reject '1.5'.",
+    ),
+    commands_per_line: (
+      extra_commands: treated_as_parameters,
+      split_is_safe: false,
+      notes: "The first word is the command; every later letter, including G and M, is a parameter. 'G1 X1 G1 X3' is one move with X=3.",
+    ),
+    duplicate_parameters: last_wins,
+    parameter_without_value: error,
+    text_arguments: (
+      commands: ["M23", "M117", "M118", "RESPOND"],
+      notes: "M117, M118 and M23 read the raw rest of the line.",
+    ),
+    extended_commands: (
+      supported: true,
+      name_pattern: "^[A-Za-z_][A-Za-z0-9_]+$",
+      quoting: shell,
+      notes: "NAME KEY=VALUE ... Arguments are split with Python shlex, so quotes group values with spaces. Unknown names are errors unless defined by a [gcode_macro] in the printer config.",
+    ),
+    control_flow: [],
+  ),
+  notes: [
+    "Commands that are not built in can be defined by [gcode_macro] sections (Jinja2 templates) in printer.cfg, so an unknown command may still be valid on a given printer.",
+    "M83 forces relative extrusion even in G90; M82 only removes that force.",
+  ],
+)

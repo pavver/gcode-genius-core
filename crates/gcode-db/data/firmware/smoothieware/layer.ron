@@ -1,0 +1,64 @@
+// Smoothieware. Commands are generated from smoothieware.org (commands.ron);
+// syntax rules come from the parser source (edge branch):
+// src/modules/communication/GcodeDispatch.cpp, utils/Gcode.cpp, src/libs/nist_float.cpp.
+(
+  id: "smoothieware",
+  name: "Smoothieware",
+  kind: firmware,
+  extends: "reprap",
+  version_range: "V1 (edge), V2",
+  machine_types: [fdm, laser, cnc_mill],
+  confidence: source_code,
+  sources: [
+    (name: "Smoothieware supported G-codes", url: "https://smoothieware.org/supported-g-codes"),
+    (name: "Smoothieware GcodeDispatch", url: "https://github.com/Smoothieware/Smoothieware/blob/edge/src/modules/communication/GcodeDispatch.cpp", ref: "91fe4286e8ee19f062260abf094b315f9cf6bedf"),
+  ],
+  verified: [
+    (what: "syntax", version: "edge branch (V1)", source: "https://github.com/Smoothieware/Smoothieware",
+      files: ["src/modules/communication/GcodeDispatch.cpp", "src/modules/communication/utils/Gcode.cpp", "src/libs/nist_float.cpp"],
+      ref: "91fe4286e8ee19f062260abf094b315f9cf6bedf", date: "2026-11-27"),
+    (what: "commands", version: "documentation for V1 and V2", source: "https://smoothieware.org/supported-g-codes",
+      files: ["supported-g-codes", "per-command pages (g0, g4, ...)"], ref: "retrieved 2026-11-27", date: "2026-11-27",
+      notes: "The site is not versioned; the copy used is kept in crates/gcode-db-import/.cache."),
+  ],
+  syntax: (
+    case: (commands: uppercase_only, parameters: uppercase_only,
+      notes: "A line starting with a lowercase letter or '$' is a console command (e.g. 'play file.g', '$H'), not G-code."),
+    whitespace: (between_words: optional, inside_words: allowed,
+      notes: "Numbers are read with leading spaces skipped, so 'X 10' is X10."),
+    comments: [
+      (start: ";", end: end_of_line),
+      (start: "(", end: end_of_line,
+        notes: "Everything from '(' to the end of the line is dropped; ')' does not end the comment."),
+    ],
+    line_number: (supported: true, letter: 'N', position: first,
+      notes: "With N the line must be the next expected number, otherwise the host is asked to resend (M110 sets it)."),
+    checksum: (supported: true, marker: '*', algorithms: [xor8], requires_line_number: true),
+    numbers: (
+      comma: terminates_number,
+      leading_dot: true,
+      trailing_dot: true,
+      exponent: none,
+      hex: false,
+      plus_sign: true,
+      max_significant_digits: 8,
+      notes: "nist_float: sign, digits, optional '.', digits. Only 8 fraction digits are used; reading stops at any other character.",
+    ),
+    commands_per_line: (
+      extra_commands: executed_in_order,
+      split_is_safe: true,
+      notes: "The line is cut before every 'G' or 'M' after the first two characters, and the pieces run in order. Any G or M letter splits, even inside text (an M117 message containing 'M' or 'G' is cut there).",
+    ),
+    duplicate_parameters: first_wins,
+    parameter_without_value: zero,
+    modal_motion: (supported: true,
+      notes: "A line starting with X, Y, Z or F repeats the last G0-G3; a line with only F becomes G1."),
+    tool_word: select_and_change,
+    extended_commands: (supported: false),
+    control_flow: [],
+  ),
+  notes: [
+    "Other uppercase words on their own line are ignored with 'ok - ignored'.",
+    "In grbl mode (V2, or grbl_mode in config) G4 P is seconds, not milliseconds, and some commands follow grbl.",
+  ],
+)

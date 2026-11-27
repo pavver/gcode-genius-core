@@ -1,0 +1,58 @@
+// LinuxCNC. Commands are generated from docs/src/gcode/{g-code,m-code}.adoc
+// (commands.ron); syntax rules come from docs/src/gcode/overview.adoc.
+(
+  id: "linuxcnc",
+  name: "LinuxCNC",
+  kind: firmware,
+  extends: "rs274ngc",
+  version_range: "2.8 - 2.10",
+  machine_types: [cnc_mill, cnc_lathe, laser, plasma],
+  confidence: official_docs,
+  sources: [
+    (name: "LinuxCNC G-code overview", url: "https://linuxcnc.org/docs/html/gcode/overview.html", ref: "788ef4e5d3b809aab12db860ed9f111063ddf8b8"),
+    (name: "LinuxCNC G-codes", url: "https://linuxcnc.org/docs/html/gcode/g-code.html", ref: "788ef4e5d3b809aab12db860ed9f111063ddf8b8"),
+    (name: "LinuxCNC M-codes", url: "https://linuxcnc.org/docs/html/gcode/m-code.html", ref: "788ef4e5d3b809aab12db860ed9f111063ddf8b8"),
+    (name: "LinuxCNC O-codes", url: "https://linuxcnc.org/docs/html/gcode/o-code.html"),
+  ],
+  verified: [
+    (what: "syntax", version: "2.10.0~pre2 (master)", source: "https://github.com/LinuxCNC/linuxcnc",
+      files: ["docs/src/gcode/overview.adoc"], ref: "788ef4e5d3b809aab12db860ed9f111063ddf8b8", date: "2026-11-27"),
+    (what: "commands", version: "2.10.0~pre2 (master)", source: "https://github.com/LinuxCNC/linuxcnc",
+      files: ["docs/src/gcode/g-code.adoc", "docs/src/gcode/m-code.adoc"], ref: "788ef4e5d3b809aab12db860ed9f111063ddf8b8", date: "2026-11-27"),
+  ],
+  syntax: (
+    case: (commands: insensitive, parameters: insensitive, notes: "Case is kept only inside comments."),
+    whitespace: (between_words: optional, inside_words: ignored,
+      notes: "Spaces and tabs are allowed anywhere outside comments: 'G0X +0. 12 34Y 7' is 'G0 X+0.1234 Y7'."),
+    comments: [
+      (start: "(", end: delimiter(")"), nested: false,
+        notes: "May appear between words but not between a letter and its value ('S(x)100' is an error). Active comments: (MSG,...), (DEBUG,...), (PRINT,...), (LOG,...), (LOGOPEN,...), (PROBEOPEN ...). Only the last comment on a line is interpreted."),
+      (start: ";", end: end_of_line, notes: "Not a comment start inside parentheses. Always the last comment on the line."),
+    ],
+    line_number: (supported: true, letter: 'N', position: first,
+      notes: "N followed by an unsigned integer, optionally '.' and another integer (N56.78). May repeat, skip or be out of order. Not recommended."),
+    program_number: 'O',
+    max_line_length: 256,
+    numbers: (
+      comma: error,
+      leading_dot: true,
+      trailing_dot: true,
+      exponent: none,
+      hex: false,
+      plus_sign: true,
+      max_significant_digits: 17,
+      notes: "Sign, digits, one '.', digits; at least one digit. Values used as integers (indices, G/M codes x10) must be within 0.0001 of an integer.",
+    ),
+    duplicate_parameters: error,
+    expressions: (supported: true, open: "[", close: "]",
+      variables: "#1-#5602 numbered, #<name> local, #<_name> global; predefined read-only #<_x>, #<_line>, ...",
+      notes: "Operators **, *, /, MOD, +, -, EQ, NE, GT, GE, LT, LE, AND, OR, XOR; functions ABS, ACOS, ASIN, ATAN[y]/[x], COS, EXP, FIX, FUP, ROUND, LN, SIN, SQRT, TAN, EXISTS. Parameter settings take effect after the whole line is read."),
+    control_flow: ["linuxcnc_ocode"],
+  ),
+  notes: [
+    "A line may have any number of G words but only one per modal group, up to four M words (one per modal group), and one word of every other letter.",
+    "Setting the same parameter twice on a line ('#3=15 #3=6') is allowed; the last setting wins.",
+    "Lines after M2/M30 are not read.",
+    "M100-M199 run user-defined programs (files named M100..M199 in the configured path) with optional P and Q.",
+  ],
+)

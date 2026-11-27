@@ -1,0 +1,15 @@
+// Hand-made corrections on top of the generated commands.ron.
+// Each entry is merged into the generated command with the same code.
+(
+  commands: [
+    (
+      code: "M32",
+      // parser.cpp: "Special handling for M32 [P] !/path/to/file.g#"
+      argument: (type: path, name: "path", description: "File to select and start, written as !/path/file.gco#", delimiters: ('!', '#')),
+    ),
+    (
+      code: "M0",
+      notes: ["The optional message follows the S/P parameters: 'M0 S5 Press the button'."],
+    ),
+  ],
+)

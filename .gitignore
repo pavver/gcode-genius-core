@@ -1,0 +1,3 @@
+/target
+/crates/gcode-db-import/.cache
+/testdata/large/

@@ -1,0 +1,76 @@
+// Marlin. Commands are generated from the official documentation
+// (commands.ron); syntax rules below are taken from the parser source:
+// Marlin/src/gcode/parser.cpp, parser.h and queue.cpp (bugfix-2.1.x).
+(
+  id: "marlin",
+  name: "Marlin",
+  kind: firmware,
+  extends: "reprap",
+  version_range: "1.0 - 2.1.x",
+  machine_types: [fdm, laser, cnc_mill],
+  confidence: source_code,
+  sources: [
+    (name: "Marlin G-code documentation", url: "https://marlinfw.org/meta/gcode/", ref: "MarlinDocumentation@1b0018a4b7e5b44f45441b39b91e072534a77dc3"),
+    (name: "Marlin G-code parser", url: "https://github.com/MarlinFirmware/Marlin/blob/bugfix-2.1.x/Marlin/src/gcode/parser.cpp", ref: "d3c269a332a20bbec554300eeff7c96af40874ed"),
+  ],
+  verified: [
+    (what: "syntax", version: "bugfix-2.1.x (after 2.1.3)", source: "https://github.com/MarlinFirmware/Marlin",
+      files: ["Marlin/src/gcode/parser.cpp", "Marlin/src/gcode/parser.h", "Marlin/src/gcode/queue.cpp"],
+      ref: "d3c269a332a20bbec554300eeff7c96af40874ed", date: "2026-11-27"),
+    (what: "commands", version: "documentation for 2.1.x", source: "https://github.com/MarlinFirmware/MarlinDocumentation",
+      files: ["docs/gcode/*.md"], ref: "1b0018a4b7e5b44f45441b39b91e072534a77dc3", date: "2026-11-27"),
+  ],
+  syntax: (
+    case: (
+      commands: (requires: "GCODE_CASE_INSENSITIVE", enabled: insensitive, disabled: uppercase_only),
+      parameters: (requires: "GCODE_CASE_INSENSITIVE", enabled: insensitive, disabled: uppercase_only),
+      notes: "GCODE_CASE_INSENSITIVE is enabled in the default configuration.",
+    ),
+    whitespace: (
+      between_words: optional,
+      inside_words: allowed,
+      notes: "Spaces may follow a command letter and a parameter letter: 'G 1 X 10' works. Parameters without spaces ('G1X10Y5') work too.",
+    ),
+    comments: [
+      (start: ";", end: end_of_line),
+      (start: "(", end: delimiter(")"), requires: "PAREN_COMMENTS",
+        notes: "Without PAREN_COMMENTS (default) parentheses are not comments."),
+    ],
+    escape_character: '\\',
+    checksum: (supported: true, marker: '*', algorithms: [xor8], requires_line_number: true,
+      notes: "The parser drops everything from '*' to the end of the line."),
+    numbers: (
+      comma: terminates_number,
+      leading_dot: true,
+      trailing_dot: true,
+      exponent: none,
+      special_values: [],
+      hex: false,
+      plus_sign: true,
+      max_significant_digits: 9,
+      fraction_in_integer: truncated,
+      notes: "Marlin's own decimal reader: optional spaces and sign, digits, one '.'. Reading stops at any other character, so 'X10,5' is X10 and 'E' never forms an exponent. 'nan'/'inf' read as 0.",
+    ),
+    commands_per_line: (
+      extra_commands: treated_as_parameters,
+      split_is_safe: false,
+      notes: "Only the first command runs. In 'G1 X1 Y1 G1 X3' the second G1 is a parameter and X is X3 (with FASTER_GCODE_PARSER), so the line is one move to X3 Y1.",
+    ),
+    duplicate_parameters: (requires: "FASTER_GCODE_PARSER", enabled: last_wins, disabled: first_wins),
+    parameter_without_value: flag,
+    modal_motion: (supported: true, requires: "GCODE_MOTION_MODES",
+      notes: "Lines with only axis words (and F) repeat the last G0/G1/G2/G3/G5/G38."),
+    strings: (supported: true, quote: '"', escape: "\\\"", requires: "GCODE_QUOTED_STRINGS"),
+    text_arguments: (
+      commands: ["M0", "M1", "M16", "M23", "M28", "M30", "M32", "M72", "M79", "M117", "M118", "M485", "M810", "M811", "M812", "M813", "M814", "M815", "M816", "M817", "M818", "M819", "M928"],
+      notes: "M16, M23, M28, M30, M928, M117, M118, M485 and M810-M819 take the rest of the line. M0/M1 take text after their S/P parameters. M32 takes '!path#'. M118 needs 'A1'/'E1' (not bare 'A'/'E') before the text.",
+    ),
+    extended_commands: (supported: false),
+    control_flow: [],
+  ),
+  notes: [
+    "Many commands exist only when the matching build option is enabled (see each command's `requires`).",
+    "With REALTIME_REPORTING_COMMANDS the commands S000, P000 and R000 are accepted.",
+    "Prusa MMU builds accept 'T?', 'Tx' and 'Tc'. A bare 'T' is treated as 'T*'.",
+  ],
+)

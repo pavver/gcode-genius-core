@@ -1,0 +1,45 @@
+// RepRap family: G-code for FDM 3D printers (Marlin, Klipper, RepRapFirmware,
+// Smoothieware, ...). Only what these firmwares share; differences live in
+// the firmware layers.
+(
+  id: "reprap",
+  name: "RepRap G-code (3D printers)",
+  kind: dialect,
+  extends: "base",
+  description: "Common G-code of FDM 3D printer firmware, as documented on reprap.org/wiki/G-code.",
+  machine_types: [fdm, laser],
+  confidence: curated,
+  sources: [
+    (name: "RepRap wiki: G-code", url: "https://reprap.org/wiki/G-code"),
+  ],
+  syntax: (
+    comments: [
+      (start: ";", end: end_of_line),
+    ],
+    line_number: (supported: true, letter: 'N', position: first,
+      notes: "Used by hosts together with the checksum and M110 to detect lost or corrupted lines."),
+    checksum: (supported: true, marker: '*', algorithms: [xor8], requires_line_number: true,
+      notes: "XOR of all bytes of the line before '*', written as a decimal number."),
+    tool_word: select_and_change,
+    commands_per_line: (
+      extra_commands: treated_as_parameters,
+      split_is_safe: false,
+      notes: "Most RepRap firmware runs one command per line: a second command word becomes a parameter of the first. RepRapFirmware is the exception.",
+    ),
+    text_arguments: (
+      commands: ["M23", "M28", "M30", "M117", "M118"],
+      notes: "Messages and file names. Firmware layers list their full set.",
+    ),
+  ),
+  modal_groups: {
+    "motion": (description: "Active motion command", codes: ["G0", "G1", "G2", "G3"]),
+    "plane": (codes: ["G17", "G18", "G19"], default: "G17"),
+    "units": (codes: ["G20", "G21"], default: "G21"),
+    "distance_mode": (description: "Absolute or relative axis coordinates", codes: ["G90", "G91"], default: "G90"),
+    "extruder_mode": (description: "Absolute or relative extruder coordinates", codes: ["M82", "M83"], default: "M82"),
+    "fan": (codes: ["M106", "M107"]),
+  },
+  notes: [
+    "G90/G91 also switch the extruder to absolute/relative unless M82/M83 is used afterwards.",
+  ],
+)

@@ -1,0 +1,191 @@
+// Commands common to RepRap-family firmware. Firmware layers generated from
+// official documentation refine or replace these.
+(
+  commands: [
+    (
+      code: "G0",
+      parameters: [
+        (name: "E", optional: true, description: "Extruder target", values: [(type: float, unit: "mm")]),
+        (name: "F", optional: true, description: "Feed rate, stays active for later moves", values: [(type: float, unit: "mm/min", min: 0.0)]),
+      ],
+    ),
+    (
+      code: "G1",
+      parameters: [
+        (name: "E", optional: true, description: "Extruder target", values: [(type: float, unit: "mm")]),
+      ],
+      examples: [(code: "G1 X10 Y20 E0.5 F1500")],
+    ),
+    (
+      code: "G2",
+      parameters: [(name: "E", optional: true, description: "Amount to extrude along the arc", values: [(type: float, unit: "mm")])],
+    ),
+    (
+      code: "G3",
+      parameters: [(name: "E", optional: true, description: "Amount to extrude along the arc", values: [(type: float, unit: "mm")])],
+    ),
+    (
+      code: "G4",
+      parameters: [
+        (name: "P", description: "Dwell time in milliseconds", values: [(type: int, unit: "ms", min: 0.0)]),
+        (name: "S", optional: true, description: "Dwell time in seconds", values: [(type: float, unit: "s", min: 0.0)]),
+      ],
+      examples: [(code: "G4 P500", description: "Wait half a second")],
+    ),
+    (
+      code: "G10",
+      title: "Retract",
+      description: "Firmware retraction using the configured length and speed.",
+      group: "motion",
+    ),
+    (
+      code: "G11",
+      title: "Recover",
+      description: "Undo a firmware retraction.",
+      group: "motion",
+    ),
+    (
+      code: "G28",
+      title: "Home axes",
+      description: "Move the given axes (or all when none are given) to their endstops and set their positions.",
+      group: "motion",
+      modal_group: "non_modal",
+      parameters: [
+        (name: "X", optional: true, description: "Home X", values: [(type: flag)]),
+        (name: "Y", optional: true, description: "Home Y", values: [(type: flag)]),
+        (name: "Z", optional: true, description: "Home Z", values: [(type: flag)]),
+      ],
+      examples: [(code: "G28"), (code: "G28 X Y")],
+    ),
+    (
+      code: "G29",
+      title: "Bed leveling",
+      description: "Probe the bed and build or apply a leveling mesh. Parameters depend heavily on the firmware and leveling method.",
+      group: "calibration",
+    ),
+    (
+      code: "M82",
+      title: "Absolute extrusion",
+      group: "extruder",
+      modal_group: "extruder_mode",
+    ),
+    (
+      code: "M83",
+      title: "Relative extrusion",
+      group: "extruder",
+      modal_group: "extruder_mode",
+    ),
+    (
+      code: "M84",
+      title: "Disable steppers",
+      description: "Disable stepper motors (all, or the given axes). With S, set the idle timeout instead.",
+      group: "motion",
+      parameters: [
+        (name: "S", optional: true, description: "Inactivity timeout", values: [(type: int, unit: "s")]),
+        (name: "X", optional: true, values: [(type: flag)]),
+        (name: "Y", optional: true, values: [(type: flag)]),
+        (name: "Z", optional: true, values: [(type: flag)]),
+        (name: "E", optional: true, values: [(type: flag)]),
+      ],
+    ),
+    (
+      code: "M104",
+      title: "Set hotend temperature",
+      description: "Set the target temperature and continue without waiting.",
+      group: "thermal",
+      parameters: [
+        (name: "S", optional: true, description: "Target temperature", values: [(type: float, unit: "°C", min: 0.0)]),
+        (name: "T", optional: true, description: "Tool / hotend index", values: [(type: int, min: 0.0)]),
+      ],
+      related: ["M109"],
+      examples: [(code: "M104 S200"), (code: "M104 S210 T1")],
+    ),
+    (
+      code: "M105",
+      title: "Report temperatures",
+      group: "thermal",
+    ),
+    (
+      code: "M106",
+      title: "Fan on",
+      group: "cooling",
+      modal_group: "fan",
+      parameters: [
+        (name: "S", optional: true, description: "Fan speed (firmware specific range)", values: [(type: float, min: 0.0)]),
+        (name: "P", optional: true, description: "Fan index", values: [(type: int, min: 0.0)]),
+      ],
+    ),
+    (
+      code: "M107",
+      title: "Fan off",
+      group: "cooling",
+      modal_group: "fan",
+      parameters: [
+        (name: "P", optional: true, description: "Fan index", values: [(type: int, min: 0.0)]),
+      ],
+    ),
+    (
+      code: "M109",
+      title: "Set hotend temperature and wait",
+      group: "thermal",
+      parameters: [
+        (name: "S", optional: true, description: "Target temperature (wait while heating)", values: [(type: float, unit: "°C", min: 0.0)]),
+        (name: "T", optional: true, description: "Tool / hotend index", values: [(type: int, min: 0.0)]),
+      ],
+      related: ["M104"],
+    ),
+    (
+      code: "M114",
+      title: "Report position",
+      group: "reporting",
+    ),
+    (
+      code: "M115",
+      title: "Report firmware version and capabilities",
+      group: "reporting",
+    ),
+    (
+      code: "M117",
+      title: "Display message",
+      group: "display",
+      argument: (type: text, name: "message", optional: true),
+      examples: [(code: "M117 Printing...")],
+    ),
+    (
+      code: "M140",
+      title: "Set bed temperature",
+      group: "thermal",
+      parameters: [
+        (name: "S", optional: true, description: "Target temperature", values: [(type: float, unit: "°C", min: 0.0)]),
+      ],
+      related: ["M190"],
+    ),
+    (
+      code: "M190",
+      title: "Set bed temperature and wait",
+      group: "thermal",
+      parameters: [
+        (name: "S", optional: true, description: "Target temperature (wait while heating)", values: [(type: float, unit: "°C", min: 0.0)]),
+        (name: "R", optional: true, description: "Target temperature (wait while heating or cooling)", values: [(type: float, unit: "°C", min: 0.0)]),
+      ],
+      related: ["M140"],
+    ),
+    (
+      code: "M220",
+      title: "Set feed rate percentage",
+      group: "motion",
+      parameters: [(name: "S", optional: true, description: "Feed rate percentage", values: [(type: float, unit: "%", min: 0.0)])],
+    ),
+    (
+      code: "M221",
+      title: "Set flow percentage",
+      group: "extruder",
+      parameters: [(name: "S", optional: true, description: "Flow percentage", values: [(type: float, unit: "%", min: 0.0)])],
+    ),
+    (
+      code: "M400",
+      title: "Wait for moves to finish",
+      group: "motion",
+    ),
+  ],
+)

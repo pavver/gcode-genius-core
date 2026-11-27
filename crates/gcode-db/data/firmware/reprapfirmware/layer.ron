@@ -1,0 +1,76 @@
+// RepRapFirmware (Duet3D). Commands are generated from the Duet3D G-code
+// dictionary (commands.ron); syntax rules come from the "GCode Structure"
+// chapter of that page and src/GCodes/GCodeBuffer/StringParser.cpp (3.6-dev).
+(
+  id: "reprapfirmware",
+  name: "RepRapFirmware",
+  kind: firmware,
+  extends: "reprap",
+  version_range: "1.19 - 3.6",
+  machine_types: [fdm, cnc_mill, laser],
+  confidence: source_code,
+  sources: [
+    (name: "Duet3D G-code dictionary", url: "https://docs.duet3d.com/en/User_manual/Reference/Gcodes"),
+    (name: "GCode Meta Commands", url: "https://docs.duet3d.com/en/User_manual/Reference/Gcode_meta_commands"),
+    (name: "RepRapFirmware StringParser", url: "https://github.com/Duet3D/RepRapFirmware/blob/3.6-dev/src/GCodes/GCodeBuffer/StringParser.cpp", ref: "a72e37b4141b659ce58024ee2ea93c7ad2316d75"),
+  ],
+  verified: [
+    (what: "syntax", version: "3.6.4 + 29 commits (3.6-dev); latest release is 3.7.0", source: "https://github.com/Duet3D/RepRapFirmware",
+      files: ["src/GCodes/GCodeBuffer/StringParser.cpp"], ref: "a72e37b4141b659ce58024ee2ea93c7ad2316d75", date: "2026-11-27"),
+    (what: "syntax and commands", version: "documentation for 3.6 (current tab of each section)", source: "https://docs.duet3d.com/en/User_manual/Reference/Gcodes",
+      files: ["GCode Structure", "G-commands", "M-commands"], ref: "retrieved 2026-11-27", date: "2026-11-27",
+      notes: "The page is not versioned; the copy used is kept in crates/gcode-db-import/.cache."),
+  ],
+  syntax: (
+    case: (commands: insensitive, parameters: insensitive, lowercase_letter_escape: '\'',
+      notes: "Case-insensitive since 1.19 (uppercase only before). Inside quoted strings case is kept, and ' forces the next character to lowercase. Lowercase axis letters are written with a ' prefix: M584 'A1.2."),
+    whitespace: (between_words: optional, inside_words: forbidden),
+    comments: [
+      (start: ";", end: end_of_line),
+      (start: "(", end: delimiter(")"), nested: false, requires: "CNC mode (M453)",
+        notes: "Only in CNC mode; one pair per line, no nesting."),
+    ],
+    line_number: (supported: true, letter: 'N', position: first,
+      notes: "A line without N takes the previous number plus one. Numbers are not checked for continuity."),
+    checksum: (supported: true, marker: '*', algorithms: [xor8, crc16], requires_line_number: true,
+      notes: "Recognised only after a line number and outside braces. CRC16-CCITT (RRF 3.4+) is written as exactly 5 decimal digits. M575 S selects whether a port requires it."),
+    max_line_length: 255,
+    numbers: (
+      comma: error,
+      leading_dot: true,
+      trailing_dot: true,
+      exponent: e_after_digit,
+      hex: false,
+      plus_sign: true,
+      notes: "An 'E' directly after a digit is read as an exponent: 'X10E5' is X=1e6, not X10 followed by E5. Write a space before E parameters.",
+    ),
+    commands_per_line: (
+      extra_commands: executed_in_order,
+      split_is_safe: true,
+      notes: "Each G or M outside a quoted string, braces or a meta command starts a new command (a space before it is required before 3.2). A command that runs a macro (G28, G29, G32, M98) must be last on its line, and a T command must be on a line of its own.",
+    ),
+    duplicate_parameters: first_wins,
+    parameter_without_value: flag,
+    modal_motion: (supported: true, requires: "CNC or laser mode (M453/M452)",
+      notes: "A line of axis words without a command repeats the last G0-G3."),
+    strings: (supported: true, quote: '"', escape: "\"\"",
+      notes: "Allowed wherever a string parameter is expected; a double quote inside is doubled. '' is one single quote."),
+    text_arguments: (
+      commands: [],
+      notes: "Messages and file names are quoted string parameters (M117 \"text\", M23 \"file.gcode\"); an unquoted rest-of-line is accepted for M23/M28/M30/M32/M36/M117 for compatibility.",
+    ),
+    expressions: (supported: true, open: "{", close: "}", variables: "var.<name>, global.<name>, param.<letter>, object model paths",
+      notes: "Any numeric or string value may be an expression in braces (RRF 3.01+). A command with an expression is not queued."),
+    extended_commands: (supported: false),
+    control_flow: ["rrf_meta"],
+  ),
+  modal_groups: {
+    "machine_mode": (description: "M451 FFF, M452 laser, M453 CNC", codes: ["M451", "M452", "M453"], default: "M451"),
+  },
+  notes: [
+    "Lines starting with abort, break, continue, echo, elif, else, global, if, set, skip, var or while are meta commands; blocks are defined by indentation.",
+    "Many numeric parameters take a colon-separated list, one value per extruder or driver (E0:1:2); a single value applies to all.",
+    "Objects must be created before they are configured (M584 before axis settings, M950 before heaters and fans, M563 before tools).",
+    "Paths are limited to 120 characters; '0:/' is the internal SD card.",
+  ],
+)
