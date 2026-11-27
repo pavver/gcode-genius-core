@@ -1,0 +1,10 @@
+[package]
+name = "gcode-machine"
+description = "Runs G-code tokens through a machine model and produces toolpath segments"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gcode-db.workspace = true
+gcode-syntax.workspace = true
